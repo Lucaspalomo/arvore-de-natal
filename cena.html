@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Árvore de Natal</title>
+  <!-- Fontes do Google (gratuitas). Se não carregarem, o navegador usa fontes alternativas. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+/*__CSS__*/
+  </style>
+</head>
+<body>
+  <div id="cena">
+
+    <!-- Camada 1: estrelas cintilantes do fundo (criadas pelo JavaScript) -->
+    <div id="estrelas-fundo" aria-hidden="true"></div>
+
+    <!-- Camada 2: neve animada (canvas desenhado pelo JavaScript) -->
+    <canvas id="neve" aria-hidden="true"></canvas>
+
+    <!-- Camada 3: conteúdo principal -->
+    <main class="conteudo">
+      <h1 id="titulo" class="titulo">Está chegando o Natal! 🎄</h1>
+
+      <!-- Contagem regressiva -->
+      <section id="contagem" aria-label="Contagem regressiva para o Natal">
+        <div class="bloco"><span id="dias" class="numero">--</span><span class="rotulo">dias</span></div>
+        <div class="bloco"><span id="horas" class="numero">--</span><span class="rotulo">horas</span></div>
+        <div class="bloco"><span id="minutos" class="numero">--</span><span class="rotulo">minutos</span></div>
+        <div class="bloco"><span id="segundos" class="numero">--</span><span class="rotulo">segundos</span></div>
+      </section>
+
+      <!-- Mensagem exibida quando chegar o Natal (começa escondida) -->
+      <section id="natal-final" hidden>
+        <p>FELIZ NATAL! 🎄✨ Que esta data seja repleta de amor, paz, esperança e bênçãos!</p>
+      </section>
+
+      <!-- Árvore (SVG desenhado em parte pelo JavaScript) -->
+      <div id="palco">
+        <svg id="arvore-svg" viewBox="0 -8 400 478" role="img"
+             aria-label="Árvore de Natal enfeitada com luzes, bolas e presentes"
+             preserveAspectRatio="xMidYMax meet">
+          <defs>
+            <linearGradient id="grad-verde" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#34b96a"/>
+              <stop offset="0.55" stop-color="#17804a"/>
+              <stop offset="1" stop-color="#0a4a2a"/>
+            </linearGradient>
+            <linearGradient id="grad-tronco" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#4a2a14"/>
+              <stop offset="0.45" stop-color="#8a5a2e"/>
+              <stop offset="1" stop-color="#3d2210"/>
+            </linearGradient>
+            <linearGradient id="grad-ouro" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fff3b0"/>
+              <stop offset="0.5" stop-color="#ffd45e"/>
+              <stop offset="1" stop-color="#e0a21a"/>
+            </linearGradient>
+            <linearGradient id="grad-neve" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset="1" stop-color="#b9d2f5"/>
+            </linearGradient>
+            <radialGradient id="grad-brilho-arvore" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#ffd45e" stop-opacity="0.42"/>
+              <stop offset="0.55" stop-color="#ffb347" stop-opacity="0.12"/>
+              <stop offset="1" stop-color="#ffb347" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="grad-brilho-estrela" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#fff3b0" stop-opacity="0.95"/>
+              <stop offset="0.4" stop-color="#ffd45e" stop-opacity="0.4"/>
+              <stop offset="1" stop-color="#ffd45e" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Brilho suave ao redor da árvore -->
+          <ellipse id="brilho-arvore" cx="200" cy="235" rx="205" ry="235" fill="url(#grad-brilho-arvore)"/>
+
+          <!-- Chão de neve -->
+          <ellipse cx="200" cy="440" rx="190" ry="26" fill="#000" opacity="0.25"/>
+          <ellipse cx="200" cy="436" rx="185" ry="25" fill="url(#grad-neve)"/>
+
+          <!-- Tronco de madeira -->
+          <g id="tronco">
+            <rect x="182" y="350" width="36" height="66" rx="4" fill="url(#grad-tronco)"/>
+            <path d="M193 356 V410 M203 354 V412 M211 358 V408" stroke="#2e1a0b" stroke-width="1.4" stroke-linecap="round" opacity="0.55" fill="none"/>
+          </g>
+
+          <!-- Os grupos abaixo são preenchidos pelo JavaScript -->
+          <g id="g-camadas"></g>
+          <g id="g-guirlandas"></g>
+          <g id="g-luzes"></g>
+          <g id="g-bolas"></g>
+
+          <!-- Estrela do topo (clicável) -->
+          <g id="estrela-topo" tabindex="0" role="button"
+             aria-label="Estrela de Natal. Clique para ver a mágica">
+            <circle id="brilho-estrela" cx="200" cy="38" r="46" fill="url(#grad-brilho-estrela)"/>
+            <polygon id="estrela-forma" fill="url(#grad-ouro)" stroke="#fff3b0" stroke-width="1.5" stroke-linejoin="round"/>
+            <circle cx="200" cy="38" r="34" fill="transparent"/>
+          </g>
+
+          <g id="g-presentes"></g>
+        </svg>
+      </div>
+
+      <p class="frase-final">Que a magia do Natal ilumine seu coração!</p>
+
+      <!-- Botões de interatividade -->
+      <nav class="controles" aria-label="Controles da árvore">
+        <button id="btn-neve" type="button" aria-pressed="true">❄️ Neve: ligada</button>
+        <button id="btn-luzes" type="button" aria-pressed="true">💡 Luzes: ligadas</button>
+        <button id="btn-mensagem" type="button" aria-pressed="false">🎁 Mensagem de Natal</button>
+      </nav>
+    </main>
+
+    <!-- Cartão da mensagem especial (começa escondido) -->
+    <div id="cartao" role="dialog" aria-modal="true" aria-labelledby="cartao-titulo" hidden>
+      <div class="cartao-caixa">
+        <h2 id="cartao-titulo">🎅 Mensagem de Natal</h2>
+        <p id="cartao-texto"></p>
+        <button id="cartao-fechar" type="button">Fechar</button>
+      </div>
+    </div>
+
+    <noscript><p class="aviso-js">Ative o JavaScript do navegador para ver a árvore animada. 🎄</p></noscript>
+  </div>
+
+  <!-- Configurações enviadas pelo Python (datas, mensagens) -->
+  <script>window.CONFIG = /*__CONFIG__*/;</script>
+  <script>
+/*__JS__*/
+  </script>
+</body>
+</html>
